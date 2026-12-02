@@ -222,3 +222,11 @@ para el informe). 12 clientes con presupuestos ajustados y condiciones concretas
 Documentos: registro, informe de avería, informe técnico, presupuesto con IVA y hoja de
 entrega. Guía del profesor, rutas del simulador, clientes y llamadas de última hora en
 `temario/soluciones/ut03-p9-solucionario.md`.
+
+## Simulador de pitidos POST (02/12/2026)
+
+Teoría 2, apartado 3.8.5: bloque «Pruébalo» con el simulador de pitidos POST de Sergio
+(códigos AMI, Award y Phoenix, placa que resalta el componente y modo diagnóstico de
+oído). Página propia en `web/interactivos/ut03-pitidos-post.html`, incrustada con un
+iframe que ajusta su altura solo (postMessage); también se abre a pantalla completa con
+enlace de vuelta. Sin fuentes externas. En el PDF de la teoría se sustituye por un aviso.
