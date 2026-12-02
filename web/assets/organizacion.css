@@ -73,3 +73,7 @@ details.aula-plan[open] > summary { margin-bottom: .5rem; }
 /* Grupos dentro de Ejercicios: boletines y simuladores */
 .aula-grupo { margin: 1rem 0 .4rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--tinta-suave); }
 .aula-seccion .aula-grupo:first-of-type, .aula-grupo:first-child { margin-top: .4rem; }
+
+/* Interactivos en marco (iframe) dentro de los apuntes */
+.solo-impresion { display: none; }
+@media print { .interactivo-marco iframe { display: none !important; } .solo-impresion { display: block; } }

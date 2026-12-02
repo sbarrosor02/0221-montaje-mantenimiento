@@ -128,7 +128,7 @@
       Boot sin arriesgar ningún equipo.
     </div>
 
-    <h3>3.8.5 Diagnóstico al arrancar</h3>
+    <h3 id="apartado-3-8-5">3.8.5 Diagnóstico al arrancar</h3>
     <p>Si el POST falla, la placa avisa de tres maneras posibles:</p>
     <ul>
       <li><strong>Pitidos</strong> por el altavoz interno. Su significado depende del
@@ -148,6 +148,26 @@
         <tr><td>BOOT</td><td>No encuentra un sistema operativo: disco desconectado, orden de arranque o modo (UEFI/CSM) incorrecto.</td></tr>
       </tbody>
     </table></div>
+
+    <div class="interactivo interactivo-marco">
+      <span class="etiqueta-int">Pruébalo</span>
+      <h3>Simulador de pitidos POST</h3>
+      <p class="instrucciones">Escucha los códigos de pitidos de las BIOS AMI, Award y
+      Phoenix y mira qué componente señala cada uno en la placa. Después, en el modo
+      diagnóstico, arranca un equipo averiado y adivina la avería solo de oído. Sube el
+      volumen. <a href="../interactivos/ut03-pitidos-post.html">Abrir a pantalla completa</a>.</p>
+      <iframe class="marco-interactivo" id="marco-ut03-pitidos-post" src="../interactivos/ut03-pitidos-post.html"
+        title="Simulador de pitidos POST" loading="lazy" style="width:100%;height:1600px;border:0;border-radius:10px;display:block"></iframe>
+      <p class="solo-impresion"><em>Actividad interactiva: hazla en la web del módulo.</em></p>
+    </div>
+    <script>
+    addEventListener('message', function (e) {
+      var d = e.data || {};
+      if (d.tipo !== 'altura-interactivo' || !d.id) return;
+      var m = document.getElementById('marco-' + d.id);
+      if (m && e.source === m.contentWindow) m.style.height = Math.max(400, Math.min(d.altura, 12000)) + 'px';
+    });
+    </script>
 
     <h3>3.8.6 Actualizar y restablecer</h3>
     <p><strong>Actualizar la UEFI</strong> sirve para admitir procesadores nuevos,

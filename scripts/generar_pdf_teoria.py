@@ -48,12 +48,13 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 # y se sustituye el resto por un aviso para hacerlas en la web.
 JS_PDF = """
 document.querySelectorAll('details').forEach(d => d.open = true);
+document.querySelectorAll('.solo-impresion').forEach(p => p.remove());
 document.querySelectorAll('.interactivo').forEach(caja => {
-  if (!caja.querySelector('input, select, textarea, button, [draggable]')) return;
+  if (!caja.querySelector('input, select, textarea, button, [draggable], iframe')) return;
   let quitar = false;
   [...caja.children].forEach(hijo => {
-    if (!quitar && hijo.matches('input, select, textarea, button, [draggable]') ||
-        hijo.querySelector && hijo.querySelector('input, select, textarea, button, [draggable]')) quitar = true;
+    if (!quitar && hijo.matches('input, select, textarea, button, [draggable], iframe') ||
+        hijo.querySelector && hijo.querySelector('input, select, textarea, button, [draggable], iframe')) quitar = true;
     if (quitar) {
       // Las figuras (por ejemplo, la placa base interactiva) sí se imprimen.
       const figuras = hijo.matches('svg') ? [] : [...hijo.querySelectorAll('svg')].filter(g => g.getBoundingClientRect().width > 200);
