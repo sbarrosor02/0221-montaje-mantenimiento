@@ -417,9 +417,15 @@
           },
           {
             "etiqueta": "Concurso",
-            "titulo": "Concurso del tema 3",
+            "titulo": "Concurso del tema 3 · 1.ª parte",
             "url": "../juegos/ut03-concurso.html",
             "texto": "Placa base y procesador (apartados 3.1 a 3.3) · tipo Kahoot · lo proyecta el profesor"
+          },
+          {
+            "etiqueta": "Concurso",
+            "titulo": "Concurso del tema 3 completo",
+            "url": "../juegos/ut03-concurso-completo.html",
+            "texto": "Apartados 3.1 a 3.13 · 77 preguntas, 20 por partida · tipo Kahoot · lo proyecta el profesor"
           }
         ]
       }
