@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de pitidos POST · Tema 3 · 0221 Montaje y mantenimiento</title>
+<style>
+/* Simulador de pitidos POST · 0221 · Tema 3, apartado 3.8.5.
+   Se muestra dentro de ut03-teoria-2.html en un iframe; también funciona como página suelta. */
+:root{color-scheme:light;
+--bg:#ffffff;--ink:#141a33;--mut:#55607f;
+--blue:#1f3fbf;--blue2:#2c4fd6;--onb:#ffffff;
+--card:#f2f4fb;--line:#d6dbee;
+--red:#e8322a;--ok:#0f7a43;--board:#1e2a4a;--part:#3a4a78;
+--fh:"Segoe UI",system-ui,-apple-system,Roboto,Ubuntu,sans-serif;
+--fb:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+--fm:ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+h1,h2,h3{font-family:var(--fh);font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,5vw,44px)}h2{font-size:clamp(22px,3.2vw,30px)}h3{font-size:18px}
+.band{padding:clamp(22px,4vw,48px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+.volver{display:block;background:#eef4f3;border-bottom:1px solid #cdd8d6;padding:.4rem .9rem;font:600 .85rem/1.2 var(--fb);color:#1d6b5f;text-decoration:none}
+.volver:hover,.volver:focus{text-decoration:underline}
+.incrustado .volver{display:none}
+.top{background:var(--blue);color:var(--onb)}
+.top p.lead{color:#dfe5ff;max-width:62ch;margin:12px 0 22px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.boardbox{background:#0f1733;border-radius:14px;padding:14px;box-shadow:0 18px 40px #0005}
+.boardbox svg{width:100%;height:auto;display:block}
+.part{fill:var(--part);stroke:#5b6ca3;stroke-width:1.2;transition:fill .25s}
+.part.hot{fill:var(--red);stroke:#ffb3ad;filter:drop-shadow(0 0 8px #e8322a)}
+.lbl{fill:#fff;font:600 11px var(--fb);pointer-events:none}
+#buzz.on{fill:#ffd34d;filter:drop-shadow(0 0 10px #ffd34d)}
+.player{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--card);color:var(--mut)}
+.pat{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-height:44px;padding:10px 12px;background:var(--card);border-radius:10px}
+.b{display:inline-block;height:16px;border-radius:8px;background:var(--mut);opacity:.45;transition:all .08s}
+.b.S{width:16px}.b.L{width:52px}.b.H{width:22px;height:26px}.b.W{width:22px;height:12px}
+.b.gap{width:10px;background:none}
+.b.on{background:var(--red);opacity:1;box-shadow:0 0 10px var(--red)}
+.rep{font-size:13px;color:var(--mut)}
+.pname{font-size:22px}
+.kv{margin:0;display:grid;gap:8px}.kv dt{font-weight:700;font-size:14px;color:var(--mut)}.kv dd{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:700 16px var(--fb);min-height:44px;padding:0 18px;border-radius:10px;border:2px solid transparent;cursor:pointer;background:var(--blue2);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tabs button{background:var(--card);color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--blue);color:#fff}
+.note{color:var(--mut);max-width:75ch}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut)}
+td .pat{background:none;padding:0;min-height:0;gap:5px}td .b{height:12px}td .b.S{width:12px}td .b.L{width:36px}td .b.H{height:18px;width:14px}td .b.W{height:8px;width:14px}
+tr.sel td{background:var(--card)}
+td.play{width:1%;white-space:nowrap}
+.code{font-family:var(--fm);font-size:14px;white-space:nowrap}
+.sim{background:var(--blue);color:#fff}
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:20px}
+.screen{background:#000;color:#c9d3ff;font:500 14px/1.6 var(--fm);border-radius:12px;padding:18px;min-height:250px;border:10px solid #2a2f45;white-space:pre-wrap;overflow-wrap:anywhere}
+.screen .cur{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.quiz{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.opts{display:grid;gap:10px}
+.opts button{background:var(--card);color:var(--ink);text-align:left;padding:10px 14px;font-weight:700;border-color:var(--line)}
+.opts button.good{border-color:var(--ok);color:var(--ok)}.opts button.bad{border-color:var(--red);color:var(--red)}
+.fb{border-left:4px solid var(--line);padding:4px 0 4px 12px}.fb.good{border-color:var(--ok)}.fb.bad{border-color:var(--red)}
+.score{display:flex;gap:22px;flex-wrap:wrap}.score b{font:700 28px var(--fh);display:block;line-height:1}
+.score span{font-size:13px;color:var(--mut)}
+select{font:16px var(--fb);min-height:44px;border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px}label.chk input{width:20px;height:20px}
+.timing{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
+.timing div{background:var(--card);border-radius:10px;padding:14px}
+.timing p{margin:.4rem 0 0}
+@media(max-width:860px){.hero,.simgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-size:13px;color:var(--mut);white-space:normal}.stack td:empty{display:none}td.play{width:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<a class="volver" href="../temas/ut03-teoria-2.html#apartado-3-8-5">&larr; Volver a la teoría del tema 3 (3.8.5 Diagnóstico al arrancar)</a>
+
+<header class="band top"><div class="wrap">
+<h1>Simulador de pitidos POST</h1>
+<p class="lead">Cuando un PC no da imagen, la BIOS avisa del fallo con pitidos por el altavoz de la placa. Elige un código de la guía, escúchalo y mira qué componente señala. Después ponte a prueba en el modo diagnóstico.</p>
+<div class="hero">
+ <div class="boardbox" aria-label="Placa base con el componente sospechoso resaltado">
+ <svg viewBox="0 0 360 250" role="img">
+  <rect x="6" y="6" width="348" height="238" rx="10" fill="#1e2a4a" stroke="#34457a"/>
+  <g id="p-cpu"><rect class="part" x="40" y="34" width="84" height="84" rx="6"/><text class="lbl" x="82" y="80" text-anchor="middle">CPU</text></g>
+  <g id="p-ram"><rect class="part" x="146" y="30" width="9" height="108" rx="2"/><rect class="part" x="161" y="30" width="9" height="108" rx="2"/><rect class="part" x="176" y="30" width="9" height="108" rx="2"/><rect class="part" x="191" y="30" width="9" height="108" rx="2"/><text class="lbl" x="173" y="154" text-anchor="middle">RAM</text></g>
+  <g id="p-io"><rect class="part" x="222" y="30" width="60" height="44" rx="4"/><text class="lbl" x="252" y="49" text-anchor="middle">E/S</text><text class="lbl" x="252" y="64" text-anchor="middle">Teclado</text></g>
+  <g id="p-psu"><rect class="part" x="302" y="30" width="26" height="100" rx="3"/><text class="lbl" x="315" y="146" text-anchor="middle">ATX</text></g>
+  <g id="p-cmos"><circle class="part" cx="256" cy="112" r="22"/><text class="lbl" x="256" y="116" text-anchor="middle">CMOS</text></g>
+  <g id="p-gpu"><rect class="part" x="30" y="172" width="180" height="14" rx="3"/><text class="lbl" x="30" y="204">Gráfica (PCIe)</text></g>
+  <g id="p-chip"><rect class="part" x="150" y="200" width="60" height="30" rx="4"/><text class="lbl" x="180" y="219" text-anchor="middle">Chipset</text></g>
+  <g id="p-bios"><rect class="part" x="232" y="170" width="40" height="26" rx="3"/><text class="lbl" x="252" y="212" text-anchor="middle">BIOS</text></g>
+  <circle id="buzz" cx="314" cy="190" r="14" fill="#56628a" stroke="#8b97c4"/><text class="lbl" x="314" y="225" text-anchor="middle">Altavoz</text>
+ </svg>
+ </div>
+ <div class="player" aria-live="polite">
+  <div class="row"><span class="tag" id="pBios">AMI</span><span class="tag code" id="pLabel"></span></div>
+  <h2 class="pname" id="pName"></h2>
+  <div class="pat" id="pPat"></div>
+  <dl class="kv"><dt>Qué significa</dt><dd id="pCause"></dd><dt>Qué revisar</dt><dd id="pFix"></dd></dl>
+  <div class="row"><button id="pPlay">▶ Escuchar</button><button class="ghost" id="pStop">Detener</button></div>
+ </div>
+</div>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap">
+<h2>Guía de códigos por fabricante de BIOS</h2>
+<p class="note">El mismo número de pitidos no significa lo mismo en todas las BIOS: primero hay que saber quién fabricó la del equipo (aparece en la pantalla de arranque, en el chip o en el manual de la placa). Pulsa ▶ en cualquier fila para oírlo y verlo en la placa.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<p class="note" id="tabNote"></p>
+<table class="stack"><thead><tr><th>Patrón</th><th>Código</th><th>Fallo</th><th>Qué revisar</th><th></th></tr></thead><tbody id="gBody"></tbody></table>
+<div class="timing">
+ <div><h3>Pitido corto</h3><p>Unos 0,2 s. Es el que más se cuenta: «3 cortos» son tres pitidos breves seguidos.</p></div>
+ <div><h3>Pitido largo</h3><p>Unos 0,7 s. Suele abrir la secuencia: «1 largo + 2 cortos».</p></div>
+ <div><h3>Grupos (Phoenix)</h3><p>Ráfagas separadas por pausas: 1-3-1 es un pitido, pausa, tres pitidos, pausa, un pitido.</p></div>
+ <div><h3>Placas UEFI actuales</h3><p>Muchas usan LED de depuración (Q-LED, códigos de 2 dígitos) y cada fabricante cambia los pitidos: confirma siempre con el manual de la placa.</p></div>
+</div>
+</div></section>
+
+<section class="band sim" id="diagnostico"><div class="wrap">
+<h2>Modo diagnóstico</h2>
+<p style="color:#dfe5ff;max-width:62ch;margin:10px 0 0">El equipo arranca, se queda colgado y pita. Escucha y elige la avería. Para ponerlo difícil, oculta el patrón visual y diagnostica solo de oído.</p>
+<div class="simgrid">
+ <div class="screen" id="scr">Pulsa «Arrancar equipo» para empezar.<span class="cur">_</span></div>
+ <div class="quiz">
+  <div class="row">
+   <select id="qBios" aria-label="Fabricante de BIOS"><option value="all">Todas las BIOS</option><option value="AMI">AMI</option><option value="Award">Award</option><option value="Phoenix">Phoenix</option></select>
+   <label class="chk"><input type="checkbox" id="qShow"> Mostrar patrón</label>
+  </div>
+  <div class="row"><button id="qBoot">Arrancar equipo</button><button class="ghost" id="qAgain" disabled>Repetir pitidos</button></div>
+  <div class="pat" id="qPat" hidden></div>
+  <div class="opts" id="qOpts"></div>
+  <div class="fb" id="qFb" hidden></div>
+  <div class="score"><div><b id="sOk">0</b><span>aciertos</span></div><div><b id="sTot">0</b><span>intentos</span></div><div><b id="sStr">0</b><span>racha</span></div></div>
+ </div>
+</div>
+</div></section>
+</main>
+
+<script>
+{
+const D=[
+{b:'AMI',p:'S',l:'1 corto',n:'Fallo de refresco de la DRAM',c:'La memoria no mantiene los datos. Ojo: en muchas placas AMI modernas un pitido corto solo indica que el POST ha ido bien.',f:'Si no hay imagen: reasentar los módulos de RAM, limpiar contactos y probar con un solo módulo.',x:'ram'},
+{b:'AMI',p:'SS',l:'2 cortos',n:'Error de paridad de memoria',c:'Error de paridad en los primeros 64 KB de RAM.',f:'Cambiar de ranura o sustituir el módulo; comprobar compatibilidad de la RAM.',x:'ram'},
+{b:'AMI',p:'SSS',l:'3 cortos',n:'Fallo en la memoria base (64 KB)',c:'La prueba de lectura/escritura de los primeros 64 KB falla.',f:'Probar los módulos uno a uno; sustituir el defectuoso.',x:'ram'},
+{b:'AMI',p:'SSSS',l:'4 cortos',n:'Fallo del temporizador del sistema',c:'El reloj/temporizador de la placa no responde.',f:'Fallo de placa base: retirar componentes no esenciales y, si persiste, sustituir la placa.',x:'chip'},
+{b:'AMI',p:'SSSSS',l:'5 cortos',n:'Error del procesador',c:'La CPU no supera la prueba.',f:'Revisar asiento del procesador, pines del zócalo y compatibilidad con la BIOS.',x:'cpu'},
+{b:'AMI',p:'SSSSSS',l:'6 cortos',n:'Fallo del controlador de teclado (Gate A20)',c:'El controlador 8042 no permite pasar a modo protegido.',f:'Desconectar el teclado y probar otro; si sigue, fallo de placa.',x:'io'},
+{b:'AMI',p:'SSSSSSS',l:'7 cortos',n:'Excepción en modo virtual',c:'El procesador genera una interrupción de excepción.',f:'Revisar CPU y disipador; puede ser CPU o placa defectuosa.',x:'cpu'},
+{b:'AMI',p:'SSSSSSSS',l:'8 cortos',n:'Fallo de la memoria de vídeo',c:'No se puede leer o escribir la memoria de la tarjeta gráfica.',f:'Reasentar o sustituir la tarjeta gráfica; probar la integrada.',x:'gpu'},
+{b:'AMI',p:'SSSSSSSSS',l:'9 cortos',n:'Error de checksum de la ROM BIOS',c:'El contenido del chip de BIOS está dañado.',f:'Recuperar o reflashear la BIOS (BIOS dual, Flashback) o cambiar el chip.',x:'bios'},
+{b:'AMI',p:'SSSSSSSSSS',l:'10 cortos',n:'Error del registro de apagado de la CMOS',c:'No se puede leer/escribir el registro de shutdown de la CMOS.',f:'Borrar la CMOS (jumper o quitar la pila) y cambiar la pila.',x:'cmos'},
+{b:'AMI',p:'SSSSSSSSSSS',l:'11 cortos',n:'Fallo de la memoria caché',c:'La caché externa/L2 no supera la prueba.',f:'Revisar procesador; desactivar caché en la BIOS si arranca.',x:'cpu'},
+{b:'AMI',p:'LSSS',l:'1 largo + 3 cortos',n:'Fallo de memoria convencional/extendida',c:'Error en la RAM por encima de la memoria base.',f:'Probar módulos por separado; pasar MemTest86 si llega a arrancar.',x:'ram'},
+{b:'AMI',p:'LSSSSSSSS',l:'1 largo + 8 cortos',n:'Fallo de la prueba de vídeo',c:'No hay tarjeta gráfica o la memoria de vídeo falla.',f:'Comprobar que la gráfica está bien insertada y con alimentación PCIe.',x:'gpu'},
+{b:'Award',p:'S',l:'1 corto',n:'POST correcto',c:'El equipo ha superado las pruebas y continúa el arranque.',f:'Nada. Si no hay imagen tras este pitido, revisar monitor y cable.',x:''},
+{b:'Award',p:'SS',l:'2 cortos',n:'Error de configuración CMOS',c:'Error no fatal: los ajustes guardados en la CMOS no son válidos.',f:'Entrar en el setup, cargar valores por defecto y cambiar la pila si se borra.',x:'cmos'},
+{b:'Award',p:'LS',l:'1 largo + 1 corto',n:'Error de memoria o placa base',c:'Fallo en la RAM o en la propia placa.',f:'Reasentar la RAM, probar otro módulo; si persiste, placa.',x:'ram'},
+{b:'Award',p:'LSS',l:'1 largo + 2 cortos',n:'Error de tarjeta gráfica',c:'No se detecta la gráfica o falla su inicialización.',f:'Reasentar la gráfica, revisar alimentación auxiliar, probar otra salida de vídeo.',x:'gpu'},
+{b:'Award',p:'LSSS',l:'1 largo + 3 cortos',n:'Error de teclado',c:'El controlador de teclado no responde (en algunas versiones, vídeo).',f:'Conectar otro teclado; revisar el puerto PS/2 o USB.',x:'io'},
+{b:'Award',p:'LSSSSSSSSS',l:'1 largo + 9 cortos',n:'Error en la ROM de la BIOS',c:'Checksum de la BIOS incorrecto: firmware dañado.',f:'Reflashear la BIOS o sustituir el chip.',x:'bios'},
+{b:'Award',p:'LLL',r:1,l:'Largos repetidos',n:'Memoria no detectada',c:'No hay RAM o está mal insertada.',f:'Insertar la RAM hasta que salten los clips; probar en la ranura recomendada (A2).',x:'ram'},
+{b:'Award',p:'SSSSSS',r:1,l:'Cortos continuos',n:'Problema de alimentación',c:'La fuente no entrega tensiones estables.',f:'Revisar el conector ATX de 24 pines y el EPS; probar otra fuente.',x:'psu'},
+{b:'Award',p:'HWHWHW',l:'Sirena agudo/grave',n:'CPU sobrecalentada o con fallo',c:'Temperatura excesiva o procesador averiado.',f:'Revisar ventilador y disipador, renovar pasta térmica.',x:'cpu'},
+{b:'Phoenix',p:'S|S|SSSS',l:'1-1-4',n:'Checksum de la ROM BIOS',c:'El firmware de la BIOS está dañado.',f:'Reflashear o cambiar el chip de BIOS.',x:'bios'},
+{b:'Phoenix',p:'S|SS|S',l:'1-2-1',n:'Fallo del temporizador programable',c:'El temporizador de intervalos (PIT) no funciona.',f:'Fallo de placa base.',x:'chip'},
+{b:'Phoenix',p:'S|SSS|S',l:'1-3-1',n:'Fallo de refresco de la RAM',c:'La memoria no se refresca correctamente.',f:'Reasentar o sustituir la RAM.',x:'ram'},
+{b:'Phoenix',p:'S|SSSS|SS',l:'1-4-2',n:'Fallo en los primeros 64 KB de RAM',c:'Error de paridad o datos en la memoria base.',f:'Probar módulos uno a uno.',x:'ram'},
+{b:'Phoenix',p:'SSS|S|S',l:'3-1-1',n:'Fallo del registro DMA esclavo',c:'El controlador de acceso directo a memoria falla.',f:'Fallo de placa base.',x:'chip'},
+{b:'Phoenix',p:'SSS|SS|SSSS',l:'3-2-4',n:'Fallo del controlador de teclado',c:'El controlador de teclado no supera la prueba.',f:'Probar otro teclado; si sigue, placa base.',x:'io'},
+{b:'Phoenix',p:'SSS|SSS|SSSS',l:'3-3-4',n:'Fallo de la memoria de vídeo',c:'La gráfica no responde o su memoria falla.',f:'Reasentar o sustituir la tarjeta gráfica.',x:'gpu'},
+{b:'Phoenix',p:'SSSS|SS|S',l:'4-2-1',n:'Fallo del tic del temporizador',c:'No llegan las interrupciones del reloj del sistema.',f:'Fallo de placa base.',x:'chip'},
+{b:'Phoenix',p:'SSSS|SS|SSS',l:'4-2-3',n:'Fallo de Gate A20',c:'No se puede activar la línea A20 (paso a memoria alta).',f:'Revisar teclado y controlador; posible placa.',x:'io'},
+{b:'Phoenix',p:'SSSS|SSS|SSSS',l:'4-3-4',n:'Fallo del reloj de tiempo real',c:'El RTC de la CMOS no funciona.',f:'Cambiar la pila CMOS y borrar la configuración.',x:'cmos'}
+];
+D.forEach((d,i)=>d.i=i);
+const NOTES={AMI:'AMI (American Megatrends): todo se cuenta en pitidos cortos; los largos indican memoria o vídeo.',Award:'Award (hoy integrada en Phoenix): combina largos y cortos; un corto al arrancar es buena señal.',Phoenix:'Phoenix: grupos de pitidos separados por pausas, se leen como 1-3-1.'};
+const $=s=>document.querySelector(s);
+const bars=p=>[...p].map(t=>t==='|'?'<span class="b gap"></span>':`<span class="b ${t}"></span>`).join('');
+
+/* --- audio --- */
+let ac=null,run=0;
+const T={S:[170,170],L:[650,170],H:[330,0],W:[330,0],'|':[0,520]};
+function play(d,patEl){
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){return}
+ const id=++run;let seq=[...d.p];if(d.r)seq=seq.concat(['|'],[...d.p],['|'],[...d.p]);
+ const els=patEl?[...patEl.querySelectorAll('.b')]:[];let t=0,k=0;
+ seq.forEach((tok,j)=>{
+  const [on,off]=T[tok];const elIdx=d.r?j%(d.p.length+1):j;
+  if(on){const st=ac.currentTime+t/1000+.05;const o=ac.createOscillator(),g=ac.createGain();
+   o.type='square';o.frequency.value=tok==='H'?1050:tok==='W'?620:880;
+   g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.07,st+.01);g.gain.setValueAtTime(.07,st+on/1000-.015);g.gain.linearRampToValueAtTime(0,st+on/1000);
+   o.connect(g).connect(ac.destination);o.start(st);o.stop(st+on/1000+.02);
+   const el=els[elIdx];
+   setTimeout(()=>{if(id!==run)return;el&&el.classList.add('on');$('#buzz').classList.add('on')},t+50);
+   setTimeout(()=>{el&&el.classList.remove('on');$('#buzz').classList.remove('on')},t+50+on);
+   stops.push(o)}
+  t+=on+off});
+ return t;
+}
+let stops=[];
+function stop(){run++;stops.forEach(o=>{try{o.stop()}catch(e){}});stops=[];document.querySelectorAll('.b.on').forEach(e=>e.classList.remove('on'));$('#buzz').classList.remove('on')}
+
+/* --- placa --- */
+function hot(x){document.querySelectorAll('.part').forEach(p=>p.classList.remove('hot'));if(x)document.querySelectorAll('#p-'+x+' .part').forEach(p=>p.classList.add('hot'))}
+
+/* --- reproductor --- */
+let cur=D[0];
+function load(d,auto){cur=d;$('#pBios').textContent=d.b;$('#pLabel').textContent=d.l;$('#pName').textContent=d.n;
+ $('#pPat').innerHTML=bars(d.p)+(d.r?'<span class="rep">… se repite</span>':'');$('#pCause').textContent=d.c;$('#pFix').textContent=d.f;hot(d.x);
+ document.querySelectorAll('#gBody tr').forEach(r=>r.classList.toggle('sel',+r.dataset.i===d.i));
+ if(auto){stop();play(d,$('#pPat'))}}
+$('#pPlay').addEventListener('click',()=>{stop();play(cur,$('#pPat'))});
+$('#pStop').addEventListener('click',stop);
+
+/* --- guía --- */
+let tab='AMI';
+function renderTabs(){$('#tabs').innerHTML=['AMI','Award','Phoenix'].map(b=>`<button role="tab" aria-selected="${b===tab}" data-b="${b}">${b}</button>`).join('');
+ $('#tabNote').textContent=NOTES[tab];
+ $('#gBody').innerHTML=D.filter(d=>d.b===tab).map(d=>`<tr data-i="${d.i}"${d.i===cur.i?' class="sel"':''}><td><div class="pat">${bars(d.p)}${d.r?'<span class="rep">…</span>':''}</div></td><td class="code">${d.l}</td><td><b>${d.n}</b><br><span class="note">${d.c}</span></td><td>${d.f}</td><td class="play"><button class="ghost" data-play="${d.i}" aria-label="Escuchar ${d.l}">▶</button></td></tr>`).join('')}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.b;renderTabs()});
+$('#gBody').addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(!b)return;load(D[+b.dataset.play],true);if(innerWidth<860)$('.top').scrollIntoView({behavior:'smooth'})});
+
+/* --- modo diagnóstico --- */
+let q=null,answered=false,ok=0,tot=0,str=0,timers=[];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function boot(){
+ stop();timers.forEach(clearTimeout);timers=[];
+ const f=$('#qBios').value;const pool=D.filter(d=>(f==='all'||d.b===f)&&!(d.b==='Award'&&d.p==='S'));
+ q=pool[Math.floor(Math.random()*pool.length)];answered=false;hot('');
+ const same=shuffle(D.filter(d=>d.b===q.b&&d!==q)).slice(0,3);
+ $('#qOpts').innerHTML=shuffle([q,...same]).map(d=>`<button data-a="${d.i}" disabled>${d.n}</button>`).join('');
+ $('#qFb').hidden=true;$('#qPat').innerHTML=bars(q.p)+(q.r?'<span class="rep">… se repite</span>':'');$('#qPat').hidden=!$('#qShow').checked;
+ const lines=[`${q.b==='Phoenix'?'Phoenix BIOS 4.0 Release 6.0':q.b==='Award'?'Award Modular BIOS v6.00PG':'American Megatrends BIOS (C) AMI'}`,'Equipo de prácticas · Aula SMR','','CPU: detectando…','Comprobando memoria…','Inicializando dispositivos…','','*** SISTEMA DETENIDO ***'];
+ const s=$('#scr');s.textContent='';let t=0;
+ lines.forEach(l=>{timers.push(setTimeout(()=>{s.textContent+=l+'\n'},t));t+=320});
+ timers.push(setTimeout(()=>{const c=document.createElement('span');c.className='cur';c.textContent='_';s.appendChild(c);
+  play(q,$('#qPat'));document.querySelectorAll('#qOpts button').forEach(b=>b.disabled=false);$('#qAgain').disabled=false},t+200));
+}
+$('#qBoot').addEventListener('click',boot);
+$('#qAgain').addEventListener('click',()=>{if(q){stop();play(q,$('#qPat'))}});
+$('#qShow').addEventListener('change',e=>{$('#qPat').hidden=!e.target.checked});
+$('#qOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||answered||!q)return;answered=true;tot++;
+ const right=+b.dataset.a===q.i;if(right){ok++;str++}else str=0;
+ document.querySelectorAll('#qOpts button').forEach(x=>{if(+x.dataset.a===q.i)x.classList.add('good');else if(x===b)x.classList.add('bad')});
+ const fb=$('#qFb');fb.hidden=false;fb.className='fb '+(right?'good':'bad');
+ fb.innerHTML='';const h=document.createElement('b');h.textContent=(right?'Correcto. ':'No es eso. ')+`${q.b}, ${q.l}: ${q.n}.`;
+ const p=document.createElement('div');p.textContent='Qué revisar: '+q.f;fb.append(h,p);
+ $('#qPat').hidden=false;hot(q.x);load(q,false);
+ $('#sOk').textContent=ok;$('#sTot').textContent=tot;$('#sStr').textContent=str});
+
+load(cur,false);renderTabs();
+}
+
+/* --- dentro de los apuntes: avisa de la altura al marco que lo contiene --- */
+(function(){
+ if(window.parent===window)return;
+ document.documentElement.classList.add('incrustado');
+ let ultima=0;
+ const avisa=()=>{const h=Math.ceil(document.body.getBoundingClientRect().height);if(h!==ultima){ultima=h;parent.postMessage({tipo:'altura-interactivo',id:'ut03-pitidos-post',altura:h},'*')}};
+ new ResizeObserver(avisa).observe(document.body);addEventListener('load',avisa);avisa();
+})();
+</script>
+</body>
+</html>
