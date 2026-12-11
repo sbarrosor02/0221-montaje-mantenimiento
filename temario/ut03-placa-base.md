@@ -230,3 +230,11 @@ Teoría 2, apartado 3.8.5: bloque «Pruébalo» con el simulador de pitidos POST
 oído). Página propia en `web/interactivos/ut03-pitidos-post.html`, incrustada con un
 iframe que ajusta su altura solo (postMessage); también se abre a pantalla completa con
 enlace de vuelta. Sin fuentes externas. En el PDF de la teoría se sustituye por un aviso.
+
+### Simulacro de test · 2.ª parte (diciembre 2026)
+
+- Nueva página `web/temas/ut03-test-2.html` en «Preparar el examen», con el motor `web/assets/ut03-test-2.js` (copia del de la 1.ª parte).
+- Banco de **100 preguntas** de los apartados 3.8 a 3.13 de la teoría 2. De este banco saldrán las preguntas del test del segundo examen.
+  - Reparto: 3.8 (26), 3.9 (22), 3.10 (16), 3.11 (12), 3.12 (12) y 3.13 (12).
+  - Criterios del RA1: f (26), i (32), j (17), g (13) y k (12).
+- Los enlaces de repaso de los resultados llevan a `ut03-teoria-2.html#apartado-3-N`. Con «Número de preguntas: Todas» se hace el banco completo.
