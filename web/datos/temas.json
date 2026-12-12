@@ -396,6 +396,12 @@
             "texto": "Preguntas al azar de la teoría 1, se corrige solo"
           },
           {
+            "etiqueta": "Simulacro",
+            "titulo": "Simulacro de test · 2.ª parte (3.8 a 3.13)",
+            "url": "ut03-test-2.html",
+            "texto": "Banco de 100 preguntas: de aquí saldrá el test del examen · BIOS/UEFI, gráfica, monitor, tarjetas, chasis y documentación · se corrige solo"
+          },
+          {
             "etiqueta": "Autoevaluación",
             "titulo": "Autoevaluación de la teoría 1",
             "url": "ut03-teoria.html#apartado-autoevaluacion",
